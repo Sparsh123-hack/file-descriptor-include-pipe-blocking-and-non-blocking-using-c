@@ -1,0 +1,102 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    char ch;
+    int freq;
+    struct Node *left, *right;
+};
+
+struct Node* create(char ch, int freq) {
+    struct Node* n = malloc(sizeof(struct Node));
+
+    n->ch = ch;
+    n->freq = freq;
+    n->left = NULL;
+    n->right = NULL;
+
+    return n;
+}
+
+void printCode(struct Node* root, char code[], int top) {
+
+    if (root->left) {
+        code[top] = '0';
+        printCode(root->left, code, top + 1);
+    }
+
+    if (root->right) {
+        code[top] = '1';
+        printCode(root->right, code, top + 1);
+    }
+
+    if (!root->left && !root->right) {
+        code[top] = '\0';
+        printf("%c : %s\n", root->ch, code);
+    }
+}
+
+int main() {
+
+    int n, i, j;
+    char ch[20], code[20];
+    int freq[20];
+
+    struct Node* nodes[40];
+
+    printf("Enter number of characters: ");
+    scanf("%d", &n);
+
+    printf("Enter characters:\n");
+    for (i = 0; i < n; i++)
+        scanf(" %c", &ch[i]);
+
+    printf("Enter frequencies:\n");
+    for (i = 0; i < n; i++) {
+        scanf("%d", &freq[i]);
+        nodes[i] = create(ch[i], freq[i]);
+    }
+
+    int count = n;
+
+    while (count > 1) {
+
+        int min1 = -1, min2 = -1;
+
+        for (i = 0; i < count; i++) {
+
+            if (min1 == -1 || nodes[i]->freq < nodes[min1]->freq) {
+                min2 = min1;
+                min1 = i;
+            }
+            else if (min2 == -1 || nodes[i]->freq < nodes[min2]->freq) {
+                min2 = i;
+            }
+        }
+
+        struct Node* newNode = create('$',
+            nodes[min1]->freq + nodes[min2]->freq);
+
+        newNode->left = nodes[min1];
+        newNode->right = nodes[min2];
+
+        if (min1 > min2) {
+            int temp = min1;
+            min1 = min2;
+            min2 = temp;
+        }
+
+        nodes[min1] = newNode;
+
+        for (i = min2; i < count - 1; i++)
+            nodes[i] = nodes[i + 1];
+
+        count--;
+    }
+
+    printf("\nHuffman Codes:\n");
+    printCode(nodes[0], code, 0);
+
+    return 0;
+}
